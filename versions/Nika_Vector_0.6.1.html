@@ -1,0 +1,1014 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Nika Vector 0.6.1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#15171c;color:#ebeef4;font:14px system-ui;height:100vh;display:grid;grid-template-columns:282px 1fr;grid-template-rows:56px 1fr}
+header,footer,nav,label{display:flex;align-items:center;gap:9px}header{grid-column:1/3;padding:0 20px;border-bottom:1px solid #383945}strong{font-size:19px;letter-spacing:-.6px}b{color:#a5beff}small,#msg{color:#acb6c8;line-height:1.5}#name{margin-left:auto;max-width:50vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+aside{padding:14px 16px;overflow:auto;background:#1d2027}label{margin:9px 0;justify-content:space-between}input,select,button,.file{border:1px solid #414652;border-radius:6px;color:inherit;background:#2a2e38;font:inherit;padding:8px}button,.file,select,input[type=checkbox]{cursor:pointer}button:hover,.file:hover{border-color:#acbeff}button:disabled{opacity:.45;cursor:default}input[type=number]{width:82px}select,aside button,.file{width:100%;margin:5px 0;justify-content:center}.primary{background:#adc6ff;color:#111c38;font-weight:650}hr{border:none;border-top:1px solid #393d47;margin:11px 0}
+main{display:grid;grid-template-rows:auto 1fr auto;min-width:0;min-height:0}nav,footer{padding:10px 16px;flex-wrap:wrap}nav label{margin:0}#stage{position:relative;overflow:hidden;background:repeating-conic-gradient(#373b43 0 25%,#40444d 0 50%) 0/22px 22px;cursor:grab;touch-action:none}#plane{position:absolute;transform-origin:0 0;pointer-events:none}#plane>*{position:absolute;width:100%;height:100%}#empty{position:absolute;inset:45% 0 auto;text-align:center;font-size:18px}#empty span{background:#191f2b;padding:14px;border-radius:8px}#msg{margin:12px 0;white-space:pre-line}#stats{margin-left:auto}#colors{display:flex;flex-wrap:wrap;gap:4px}input[type=color]{padding:0;width:26px;height:27px;border:0;cursor:pointer}#scale{min-width:48px;text-align:center}#split{width:100px}
+#run.dirty{background:#ffca72;color:#1b2130}#stats{font-size:12px;line-height:1.4}footer{flex-wrap:wrap}#msg{white-space:pre-line}aside{scrollbar-width:thin}#fine{padding:0 8px 8px;background:#151b25;border-radius:8px}#fine label{padding-top:4px}#fine small{font-size:11px}#fine input[type=number]{width:62px} @media(max-height:900px){aside{padding:8px 14px}aside label{margin:5px 0}aside input[type=number]{padding:4px}#fine label{padding-top:1px}aside small{font-size:11px}}
+</style>
+<header><strong>Nika <b>Vector</b></strong><small>0.6.1 · SVG</small><div id="name">Локальная обработка</div><button id="vba" title="Скачать модуль VBA для проверки SVG во временном документе CorelDRAW">Проверка Corel · BAS</button></header>
+<aside><label class="file">Открыть изображение<input id="file" type="file" accept="image/png,image/webp,image/jpeg,image/bmp" hidden></label>
+<hr><small>НАСТРОЙКИ</small>
+<label title="При открытии файла выбирает Ч/Б для частых полос, иначе — Знак. Ручной выбор отключает автоматику.">Распознавать полосы<input type="checkbox" id="auto" checked></label>
+<select id="preset"><option>Знак · 6 цветов</option><option>Иллюстрация · 8 цветов</option><option>Орнамент · 2 цвета</option><option>Градиенты · 8 цветов</option><option>Полосы и штрихи · Ч/Б</option></select><small id="modehint" aria-live="polite"></small>
+<div id="fine" hidden><label>Порог<input id="level" type="number" min="12" max="244" value="122"></label><label>Местный контраст, %<input id="local" type="number" min="0" max="100" value="75"></label><label>Окно, пикс.<input id="win" type="number" min="7" max="99" step="2" value="19"></label><label>Разделять перемычки<input id="bridges" type="checkbox" checked></label><label>Слой светотени<input id="shading" type="checkbox"></label><small>Для резки выключи светотень. Без белого фона остаются только тени. Окно — нечётное число.</small></div>
+<label>Цветов до<input id="k" type="number" min="2" max="24" value="6"></label>
+<label>Допуск, пикс.<input id="tol" type="number" min=".35" max="4" step=".05" value="1.3"></label>
+<label>Мелочь до, пикс.²<input id="dust" type="number" min="0" max="5000" value="24"></label>
+<label>Ширина, мм<input id="width" type="number" min="1" max="20000" value="200"></label>
+<label>Оставить главный цвет<input id="paper" type="checkbox" checked></label>
+<label title="Сохраняет прямые и восстанавливает углы на длинных участках">Выпрямить буквы и грани<input id="geometry" type="checkbox" checked></label>
+<label title="Сравнивает отдельные одноцветные знаки в одной строке. При совпадении от 95% копирует первый силуэт. Проверь похожие буквы.">Уравнять повторы<input id="repeat" type="checkbox"></label>
+<label title="Объединяет участки с близкими касательными">Сократить узлы<input id="optimize" type="checkbox" checked></label>
+<label title="Поиск линейных и радиальных переходов. Увеличивает время расчёта.">Искать градиенты<input id="gradient" type="checkbox"></label>
+<label title="Вырезает цветные объекты из фоновой заливки. Для прозрачных изображений это происходит автоматически.">Вырезать из фона<input id="knockout" type="checkbox"></label>
+<label>Нахлёст, мм<input id="trap" type="number" min="0" max=".5" step=".01" value="0"></label>
+<small>При 0 мм границы общие. Нахлёст добавляет обводки и меняет видимые края. Не для резки.</small>
+<hr><button class="primary" id="run" disabled>Векторизовать</button><div id="msg">Выбери файл или вставь из буфера.</div><div id="colors"></div><button id="save" disabled>Скачать SVG</button>
+</aside>
+<main><nav><button id="fit">Вписать</button><button id="minus">−</button><span id="scale"></span><button id="plus">+</button><label>Растр<input type="range" min="0" max="100" value="100" id="split">Вектор</label><label><input id="nodes" type="checkbox">Узлы</label><label><input type="checkbox" id="wire">Контуры</label><button title="Масштаб один к одному" id="actual">1:1</button></nav>
+<div id="stage"><div id="empty"><span>Перетащи сюда PNG, JPG или WebP</span></div><div id="plane"><canvas id="bitmap"></canvas><div id="preview"></div></div></div>
+<footer><small>Колесо — масштаб · тяни мышью для сдвига</small><b id="stats"></b></footer></main>
+<script>
+function vector(data,w,h,K,tol,dust,width,paper,trap,custom,opts={}){
+ let orphans=0
+ function finish(r){
+  let ds=[...r.svg.matchAll(/ d="([^"]*)"/g)].map(m=>m[1]),counts=ds.map(d=>d.split('M').length-1)
+  if(/NaN|Infinity|undefined/.test(r.svg)||ds.some((d,i)=>counts[i]!==d.split('Z').length-1))throw Error('Проверка контуров не пройдена')
+  return Object.assign(r,{objects:ds.length+Number(r.svg.includes('<rect ')),lines:r.svg.split('L').length-1,curves:r.svg.split('C').length-1,subpaths:counts.reduce((a,b)=>a+b,0),maxSub:counts.reduce((a,b)=>Math.max(a,b),0),orphans})
+ }
+ if(opts.stripes)return stripe(data,w,h,Math.min(.65,tol),dust,width,paper,0,opts.level,opts.local)
+ function compact(cs,raw,loop,tol,sharp=new Set()){
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1],len=a=>Math.hypot(...a),unit=a=>a.map(x=>x/(len(a)||1)),move=(a,b,k)=>a.map((v,i)=>v+b[i]*k),mix=(a,b,k)=>move(a,sub(b,a),k)
+  if(cs.length<2)return cs
+  let result=[],m=cs.length,eps=Math.min(.85,.55*tol)
+  function sample(c){
+   if(c.length===2)return [c[0],mix(c[0],c[1],.25),mix(c[0],c[1],.5),mix(c[0],c[1],.75)]
+   let pts=[]
+   for(let j=0;j<16;j++){let t=j/16,u=1-t;pts.push([0,1].map(k=>u*u*u*c[0][k]+3*t*u*u*c[1][k]+3*t*t*u*c[2][k]+t*t*t*c[3][k]))}
+   return pts
+  }
+  let samples=cs.map(sample)
+  function verify(seg,i,j){
+   let origin=seg[0],end=seg.at(-1),D=sub(end,origin),l2=dot(D,D)
+   for(let k=i;k<j;k++){
+    if(k>i&&sharp.has(cs[k].lo))return
+    for(let z=cs[k].lo;z<=cs[k].hi;z++){
+     let p=raw[z],t=Math.min(1,Math.max(0,dot(sub(p,origin),D)/l2)),q
+     if(seg.length===2)q=mix(origin,end,t)
+     else{
+      let B=seg[1],C=seg[2]
+      for(let m=0;m<7;m++){
+       let u=1-t,x=u*u*origin[0]+2*u*t*B[0]+t*t*C[0],y=u*u*origin[1]+2*u*t*B[1]+t*t*C[1],
+       dx=u*u*B[0]+2*u*t*C[0]+t*t*end[0]-x,dy=u*u*B[1]+2*u*t*C[1]+t*t*end[1]-y
+       q=[x+t*dx,y+t*dy]
+       let dt=((p[0]-q[0])*dx+(p[1]-q[1])*dy)/(3*(dx*dx+dy*dy)||1)
+       if(Math.abs(dt)<1e-6)break
+       t=Math.min(1,Math.max(0,t+dt))
+      }
+     }
+     if((p[0]-q[0])**2+(p[1]-q[1])**2>eps*eps)return
+    }
+   }
+   return Object.assign(seg,{lo:cs[i].lo,hi:cs[j-1].hi})
+  }
+  function join(i,j){
+   let first=cs[i],last=cs[j-1],a=first[0],b=last.at(-1),chord=sub(b,a),L=len(chord)
+   if(L<7||tol<.7&&j-i>3)return
+   let dir=unit(chord),U=unit(sub(first[1],a)),V=unit(sub(last.at(-2),b))
+   let pts=samples.slice(i,j).flat().concat([b]),T=[0],arc=0,straight=true
+   for(let k=1;k<pts.length;k++){
+    let p=pts[k],r=sub(p,a)
+    if(dot(sub(p,pts[k-1]),dir)<-1e-5)return
+    if(Math.abs(r[0]*dir[1]-r[1]*dir[0])>eps)straight=false
+    arc+=len(sub(p,pts[k-1]));T.push(arc)
+   }
+   if(straight)return verify([a,b],i,j)
+   if(arc>1.36*L||dot(U,dir)<.14||dot(V,dir)>-.14)return
+   for(let k=i+1;k<j;k++){
+    let left=cs[k-1],right=cs[k]
+    if(dot(unit(sub(left.at(-1),left.at(-2))),unit(sub(right[1],right[0])))<.925)return
+   }
+   T=T.map(t=>t/arc)
+   for(let it=0;it<6;it++){
+    let aa=0,ab=0,bb=0,ax=0,bx=0
+    for(let k=1;k<T.length-1;k++){
+     let t=T[k],u=1-t,f=3*u*u*t,g=3*u*t*t,r=sub(pts[k],mix(a,b,g+t**3))
+     aa+=f*f;ab+=f*g*dot(U,V);bb+=g*g;ax+=f*dot(U,r);bx+=g*dot(V,r)
+    }
+    let det=aa*bb-ab*ab,h1=(ax*bb-bx*ab)/det,h2=(bx*aa-ax*ab)/det
+    if(!(Math.min(h1,h2)>L*.035&&Math.max(h1,h2)<L*.81))return
+    let c=move(a,U,h1),d=move(b,V,h2)
+    if(dot(sub(d,c),dir)<0)return
+    let max=0
+    for(let k=1;k<T.length-1;k++){
+     let t=T[k],q=mix(c,d,t),x=mix(mix(a,c,t),q,t),y=mix(q,mix(d,b,t),t),g=sub(y,x),r=sub(pts[k],mix(x,y,t))
+     max=Math.max(max,dot(r,r))
+     T[k]=Math.max(T[k-1],Math.min(T[k+1],t+dot(r,g)/(3*dot(g,g)||1)))
+    }
+    if(max<eps*eps)return verify([a,c,d,b],i,j)
+   }
+  }
+  for(let i=0;i<m;){
+   let end=i+1,choice=cs[i]
+   for(let j=i+2;j<=Math.min(i+8,m);j++){
+    let c=join(i,j);if(c){choice=c;end=j}
+    else if(j>end+2)break
+   }
+   result.push(choice);i=end
+  }
+  if(loop&&result.length>2&&!sharp.has(0)){
+   let a=result.at(-1),b=result[0]
+   if(dot(unit(sub(a.at(-1),a.at(-2))),unit(sub(b[1],b[0])))>=.925){
+    cs=[a,b];samples=cs.map(sample)
+    let seam=join(0,2)
+    if(seam){result.pop();result[0]=seam}
+   }
+  }
+  return result
+ }
+
+function stripe(data,w,h,tol,dust,width,paper,trap,threshold=128,local=75,shadeMask=false){
+ const R=opts.win?Math.floor(opts.win/2):Math.min(36,Math.max(7,Math.round(Math.min(w,h)*.016)))
+ const W=w+2,H=h+2,N=W*H,l=new Float32Array(N).fill(255),sum=new Float64Array(N),edge=new Int32Array(2*N).fill(-1)
+ for(let y=1,i=0;y<=h;y++){
+  let row=0
+  for(let x=1;x<=w;x++,i+=4){
+   let j=y*W+x
+   l[j]=shadeMask?data[i/4]:255+(data[i]*.299+data[i+1]*.587+data[i+2]*.114-255)*data[i+3]/255
+   row+=l[j];sum[j]=row+sum[j-W]
+  }
+ }
+ for(let y=1;y<=h;y++)for(let x=1;x<=w;x++){
+  let j=y*W+x,a=Math.max(0,x-R-1),b=Math.min(w,x+R),c=Math.max(0,y-R-1)*W,d=Math.min(h,y+R)*W
+  let m=(sum[d+b]-sum[d+a]-sum[c+b]+sum[c+a])*W/((b-a)*(d-c))
+  l[j]-=Math.max(12,Math.min(244,threshold+(m-128)*local/100))+.0001
+ }
+ for(let y=0;y<=h;y++)for(let x=0;x<=w;x++){
+  let i=y*W+x,a=l[i],b=l[i+1],c=l[i+W+1],d=l[i+W]
+  let t=i*2,r=t+3,u=t+2*W,v=t+1
+  if(a<0&&b>=0)edge[t]=c<0&&d>=0?(a*c>b*d?r:v):c<0?r:d<0?u:v
+  if(b<0&&c>=0)edge[r]=d<0&&a>=0?(b*d>a*c?u:t):d<0?u:a<0?v:t
+  if(c<0&&d>=0)edge[u]=a<0&&b>=0?(a*c>b*d?v:r):a<0?v:b<0?t:r
+  if(d<0&&a>=0)edge[v]=b<0&&c>=0?(b*d>a*c?t:u):b<0?t:c<0?r:u
+ }
+ let lines=0,curves=0,solids=[],holes=[]
+ const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1],len=a=>Math.hypot(...a),norm=a=>a.map(v=>v/(len(a)||1)),fmt=a=>a.map(v=>+v.toFixed(3)).join(' ')
+ if(!shadeMask&&opts.bridges){
+  const old=l.slice()
+  for(let y=2;y<h;y++)for(let x=2;x<w;x++){
+   let i=y*W+x
+   if(old[i]<0&&old[i]>-12&&((old[i-1]<-40&&old[i+1]<-40&&old[i-W]>35&&old[i+W]>35)||(old[i-W]<-40&&old[i+W]<-40&&old[i-1]>35&&old[i+1]>35)))l[i]=2
+  }
+ }
+ for(let start=0;start<2*N;start++){
+  if(edge[start]<0)continue
+  let p=[],e=start,A=0
+  do{
+   let i=e>>1,x=i%W,y=Math.floor(i/W),vertical=e%2,j=i+(vertical?W:1),f=l[i]/(l[i]-l[j])
+   if(vertical?(y===0||y===h):(x===0||x===w))f=.5
+   p.push([x-.5+(vertical?0:f),y-.5+(vertical?f:0)])
+   let next=edge[e];edge[e]=-1;e=next
+   if(e<0)throw Error('Разрыв контура')
+  }while(e!==start)
+  let expanded=[]
+  for(let k=0;k<p.length;k++){
+   let a=p[k],b=p[(k+1)%p.length]
+   expanded.push(a)
+   if((a[0]===0||a[0]===w)&&(b[1]===0||b[1]===h))expanded.push([a[0],b[1]])
+   else if((a[1]===0||a[1]===h)&&(b[0]===0||b[0]===w))expanded.push([b[0],a[1]])
+  }
+  p=expanded
+  let n=p.length
+  for(let i=0,j=n-1;i<n;j=i++)A+=p[j][0]*p[i][1]-p[j][1]*p[i][0]
+  if(Math.abs(A)<2*Math.max(.2,dust))continue
+  const border=q=>q[0]===0||q[1]===0||q[0]===w||q[1]===h
+  let corners=[]
+  for(let i=0;i<n;i++)if(border(p[i])&&((p[i][0]===0||p[i][0]===w)&&(p[i][1]===0||p[i][1]===h)||!border(p[(i+n-1)%n])||!border(p[(i+1)%n])||p[i][0]!==p[(i+1)%n][0]&&p[i][1]!==p[(i+1)%n][1]))corners.push(i)
+  let sharp=new Set(corners),raw=p.slice()
+  if(n>=10&&!shadeMask){
+   let ids=[0],stack=[[0,n]]
+   while(stack.length){
+    let [i,j]=stack.pop(),a=p[i],v=sub(p[j%n],a),sq=dot(v,v)||1,best=Math.max(.75,tol*1.1)**2,ix=-1
+    for(let k=i+1;k<j;k++){
+     let x=p[k][0]-a[0],y=p[k][1]-a[1],t=Math.max(0,Math.min(1,(v[0]*x+v[1]*y)/sq)),d=(x-v[0]*t)**2+(y-v[1]*t)**2
+     if(d>best){best=d;ix=k}
+    }
+    if(ix>0)stack.push([ix,j],[i,ix]);else if(j<n)ids.push(j)
+   }
+   ids.forEach((i,k)=>{
+    let u=sub(p[i],p[ids[(k+ids.length-1)%ids.length]]),v=sub(p[ids[(k+1)%ids.length]],p[i])
+    let r=2,t=sub(p[i],p[(i+n-r)%n]),q=sub(p[(i+r)%n],p[i])
+    if(!border(p[i])&&dot(norm(u),norm(v))<.72&&dot(norm(t),norm(q))<.48)sharp.add(i)
+   })
+  }
+  corners=[...sharp].sort((a,b)=>a-b)
+  for(let t=0;t<2;t++)p=p.map((q,i)=>border(q)||sharp.has(i)?q:q.map((v,k)=>.6*v+.2*(p[(i+n-1)%n][k]+p[(i+1)%n][k])))
+  if(!corners.length)corners=[0]
+  let first=corners[0];raw=raw.concat(raw.slice(0,first+1)) 
+  p=p.concat(p.slice(0,first+1))
+  let cs=[]
+  function fit(i,j,T,U,depth=0){
+   let a=p[i],b=p[j],D=sub(b,a),L=len(D),arc=[0],s=0
+   for(let k=i+1;k<=j;k++){s+=len(sub(p[k],p[k-1]));arc.push(s)}
+   let max=0,mid=(i+j)>>1
+   for(let k=i+1;k<j;k++){let v=sub(p[k],a);max=Math.max(max,Math.abs(v[0]*D[1]-v[1]*D[0])/(L||1))}
+   if(j-i===1||L>.98*s&&max<Math.min(.25,tol*.5)){
+    if(fmt(a)!==fmt(b)){cs.push(Object.assign([a,b],{lo:i,hi:j}))}return
+   }
+   let ts=arc.map(v=>v/s)
+   for(let iter=0;iter<9;iter++){
+    let aa=0,ab=0,bb=0,ax=0,bx=0
+    for(let k=1;k<j-i;k++){
+     let t=ts[k],u=1-t,f=3*t*u*u,g=3*t*t*u,F=t*t*(3-2*t),x=p[i+k][0]-a[0]-D[0]*F,y=p[i+k][1]-a[1]-D[1]*F
+     aa+=f*f;ab+=f*g*dot(T,U);bb+=g*g;ax+=f*(x*T[0]+y*T[1]);bx+=g*(x*U[0]+y*U[1])
+    }
+    let det=aa*bb-ab*ab,al=(ax*bb-bx*ab)/det,be=(bx*aa-ax*ab)/det
+    if(!(al>0&&be>0&&al<s&&be<s))al=be=s/3
+    let B=a.map((v,m)=>v+T[m]*al),C=b.map((v,m)=>v+U[m]*be)
+    max=0
+    for(let k=1;k<j-i;k++){
+     let t=ts[k],u=1-t,r=u*u,q=t*t,f=2*u*t
+     let x=r*a[0]+f*B[0]+q*C[0],y=r*a[1]+f*B[1]+q*C[1]
+     let dx=r*B[0]+f*C[0]+q*b[0]-x,dy=r*B[1]+f*C[1]+q*b[1]-y
+     x+=t*dx-p[k+i][0];y+=t*dy-p[k+i][1]
+     let ds=x*x+y*y;if(ds>max*max){max=Math.sqrt(ds);mid=i+k}
+     ts[k]=Math.max(ts[k-1],Math.min(ts[k+1],t-(x*dx+y*dy)/(3*(dx*dx+dy*dy)+1e-9)))
+    }
+    if(max<=tol&&L>s*.32){cs.push(Object.assign([a,B,C,b],{lo:i,hi:j}));return}
+    if(max>tol*14)break
+   }
+   if(depth>18||mid<=i||mid>=j)mid=(i+j)>>1
+   let r=Math.min(mid-i,j-mid,3),V=norm(sub(p[mid+r],p[mid-r]))
+   fit(i,mid,T,V.map(v=>-v),depth+1);fit(mid,j,V,U,depth+1)
+  }
+  corners.push(first+n)
+  for(let k=1;k<corners.length;k++){
+   let i=corners[k-1],j=corners[k],r=Math.min(3,j-i)
+   let T=norm(sub(p[i+r],p[i])),U=norm(sub(p[j-r],p[j]))
+   if(!sharp.size){T=norm(sub(p[r],p[n-r]));U=T.map(v=>-v)}
+   fit(i,j,T,U)
+  }
+  if(!cs.length)continue
+  cs=compact(cs,raw,!sharp.size,tol,sharp)
+  let path='M'+fmt(cs[0][0])
+  for(let seg of cs)path+=seg.length===2?'L'+fmt(seg[1]):'C'+seg.slice(1).map(fmt).join(' ')
+  let minX=w,maxX=0,minY=h,maxY=0
+  for(let i=0;i<n;i++){let q=p[i];minX=Math.min(q[0],minX);maxX=Math.max(q[0],maxX);minY=Math.min(q[1],minY);maxY=Math.max(q[1],maxY)}
+  ;(A>0?solids:holes).push({minX,maxX,minY,maxY,A,path:path+'Z',p:p.slice(0,n)})
+ }
+ solids.sort((a,b)=>a.A-b.A)
+ for(let hole of holes){
+  let owner=solids.find(o=>{
+   if(o.A<=-hole.A||hole.minX<o.minX||hole.minY<o.minY||hole.maxX>o.maxX||hole.maxY>o.maxY)return false
+   let m=hole.p.length
+   for(let k=0;k<Math.min(7,m);k++){
+    let j=Math.floor(k*m/Math.min(7,m)),u=hole.p[j],v=hole.p[(j+1)%m],x=(u[0]+v[0])/2,y=(u[1]+v[1])/2
+    let inside=false,[a,b]=o.p.at(-1)
+    for(let [r,s] of o.p){if((b>y)!=(s>y)&&x<a+(y-b)*(r-a)/(s-b))inside=!inside;a=r;b=s}
+    if(inside)return true
+   }
+   return false
+  })
+  if(owner)owner.path+=hole.path
+  else orphans++
+ }
+ if(shadeMask)return solids
+ let svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'mm" height="'+(h*width/w).toFixed(5)+'mm" viewBox="0 0 '+w+' '+h+'">\n'
+ if(paper)svg+='<g id="background"><rect width="'+w+'" height="'+h+'" fill="#ffffff"/></g>\n'
+ svg+='<g id="stripes">\n'
+ for(let o of solids)svg+='<path fill="#000000" fill-rule="evenodd" d="'+o.path+'"/>\n'
+ svg+='</g>\n'
+ let shades=[]
+ if(opts.shading&&solids.length){
+  const size=w*h,hist=new Uint32Array(256),D=new Float32Array(size),buf=new Float32Array(size)
+  // Four horizontal scanlines per pixel. Integrate exact horizontal coverage.
+  let pix=new Float32Array(size).fill(255),rows=Array.from({length:h*4},()=>[])
+  function edgeLine(x,y,u,v){
+   if(y>v)return edgeLine(u,v,x,y)
+   for(let i=Math.max(0,Math.ceil(y*4-.5));i<Math.min(h*4,Math.ceil(v*4-.5));i++)
+    rows[i].push(x+((i+.5)/4-y)*(u-x)/(v-y))
+  }
+  for(let o of solids){
+   let x,y
+   for(let m of o.path.matchAll(/([MLC])([^MLCZ]+)/g)){
+    let [a,b,c,d,e,f]=m[2].trim().split(' ').map(Number)
+    if(m[1]==='C'){
+     let n=Math.max(4,Math.ceil(Math.sqrt(12*Math.max(Math.abs(x-2*a+c),Math.abs(y-2*b+d),Math.abs(a-2*c+e),Math.abs(b-2*d+f)))))
+     let X=x,Y=y
+     for(let k=1;k<=n;k++){
+      let t=k/n,r=1-t,u=r*r*r*X+3*r*t*(r*a+t*c)+t*t*t*e,v=r*r*r*Y+3*r*t*(r*b+t*d)+t*t*t*f
+      edgeLine(x,y,u,v);x=u;y=v
+     }
+    }else{
+     if(m[1]==='L')edgeLine(x,y,a,b)
+     x=a;y=b
+    }
+   }
+  }
+  rows.forEach((row,j)=>{
+   row.sort((a,b)=>a-b)
+   for(let i=1;i<row.length;i+=2){
+    let a=Math.max(0,row[i-1]),b=Math.min(w,row[i]),off=(j>>2)*w
+    for(let k=Math.floor(a);k<b;k++)pix[off+k]-=63.75*(Math.min(k+1,b)-Math.max(k,a))
+   }
+  })
+  for(let i=0;i<size;i++){
+   let k=i*4,y=255+(.299*data[k]+.587*data[k+1]+.114*data[k+2]-255)*data[k+3]/255
+   hist[Math.round(y)]++;D[i]=y-pix[i]
+  }
+  let radius=Math.min(96,Math.max(21,R*3))
+  function box(src,dst,n,m,dx,dy){
+   for(let y=0;y<m;y++){
+    let a=0,b=0,v=0,p=y*dy
+    for(let x=0;x<n;x++){
+     while(b<n&&b<=x+radius)v+=src[p+b++*dx]
+     while(a<x-radius)v-=src[p+a++*dx]
+     dst[p+x*dx]=v/(b-a)
+    }
+   }
+  }
+  for(let i=0;i<2;i++){box(D,buf,w,h,1,w);box(buf,D,h,w,w,1)}
+  function quantile(b,q){for(let i=0;i<256;i++)if((q-=b[i])<=0)return i;return 255}
+  let range=Math.max(40,quantile(hist,.9*size)-quantile(hist,.1*size)),T=Math.max(6,Math.round(.04*range))
+  let avg=0,sq=0
+  for(let d of D){avg+=d;sq+=d*d}
+  if(sq/size-(avg/size)**2>16&&hist.filter(n=>n>0).length>2)for(let sign of (paper?[-1,1]:[-1]))for(let cut of [T,T*1.7]){
+   hist.fill(0);let count=0
+   for(let i=0;i<size;i++){
+    let v=D[i]*sign
+    buf[i]=Math.max(0,Math.min(255,128+8*(cut-v)))
+    if(v>cut){hist[Math.round(v)]++;count++}
+   }
+   if(!count)continue
+   let alpha=Math.min(.28,Math.max(.08,quantile(hist,count/2)/range)).toFixed(3)
+   let shapes=stripe(buf,w,h,2,Math.max(80,radius*radius*.65,dust),width,false,0,128,0,true)
+   for(let o of shapes)shades.push({area:o.A,path:o.path,alpha,color:sign>0?'#ffffff':'#000000'})
+  }
+  shades.sort((a,b)=>b.area-a.area);shades=shades.slice(0,12)
+  if(shades.length)svg+='<g id="shading">\n'+shades.map(o=>'<path fill="'+o.color+'" fill-opacity="'+o.alpha+'" fill-rule="evenodd" d="'+o.path+'"/>').join('\n')+'\n</g>\n'
+ }
+ return finish({svg:svg+'</svg>',pal:paper?[[0,0,0],[255,255,255]]:[[0,0,0]],gradients:0,ovals:0,repeated:0,shades:shades.length})
+}
+
+ const {geometry=true,optimize=true,gradient=false,knockout=false}=opts
+ const N=w*h,S=w+1,dist=(a,b)=>a.reduce((s,x,i)=>s+(x-b[i])**2,0)
+ let hist=new Map()
+ for(let i=0;i<N;i++){
+  let k=i*4;if(data[k+3]<128)continue
+  let a=data[k],b=data[k+1],c=data[k+2],key=(a>>3)*1024+(b>>3)*32+(c>>3)
+  let t=hist.get(key)||[0,0,0,0];t[0]+=a;t[1]+=b;t[2]+=c;t[3]++;hist.set(key,t)
+ }
+ let bins=[...hist.values()].sort((a,b)=>b[3]-a[3]).map(t=>[t.slice(0,3).map(v=>v/t[3]),t[3]])
+ if(!bins.length)throw Error('Изображение полностью прозрачное')
+ let pal=[bins[0][0]],nearest=c=>{let best=Infinity,j=0;pal.forEach((p,i)=>{let d=dist(c,p);if(d<best){best=d;j=i}});return j}
+ while(pal.length<K){
+  let score=0,p
+  for(let [c,n] of bins){let d=dist(c,pal[nearest(c)]),s=d*Math.pow(n,.52);if(d>900&&s>score){score=s;p=c}}
+  if(!p)break;pal.push(p)
+ }
+ for(let it=0;it<5;it++){
+  let sums=pal.map(()=>[0,0,0,0])
+  for(let [c,n] of bins){let a=sums[nearest(c)];for(let j=0;j<3;j++)a[j]+=n*c[j];a[3]+=n}
+  pal=sums.sort((a,b)=>b[3]-a[3]).map(a=>a.slice(0,3).map(x=>Math.round(x/a[3])))
+ }
+ if(custom)pal=custom
+ let z=new Int16Array(N),transparent=false
+ for(let i=0;i<N;i++){
+  let k=i*4;if(data[k+3]<128){z[i]=-1;transparent=true;continue}
+  let best=Infinity
+  for(let j=0;j<pal.length;j++){
+   let c=pal[j],d=(data[k]-c[0])**2+(data[k+1]-c[1])**2+(data[k+2]-c[2])**2
+   if(d<best){best=d;z[i]=j}
+  }
+ }
+ function divider(i,c){
+  if(dust>=16)return false
+  for(let d of [1,w,w-1,w+1])if(z[i-d]===c&&z[i+d]===c)return true
+  return false
+ }
+ // Suppress thin bands of a third ink introduced by edge blending.
+ if(pal.length>2){
+  let tmp=z.slice(),cnt=new Uint8Array(pal.length)
+  for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
+   let i=y*w+x,c=z[i];if(c<0||c===z[i-1]&&c===z[i+1]&&c===z[i-w]&&c===z[i+w])continue
+   cnt.fill(0)
+   for(let j=i-2*w;j<=i+2*w;j+=w)for(let k=j-2;k<=j+2;k++)if(z[k]>=0)cnt[z[k]]++
+   if(cnt[c]>=10||divider(i,c))continue
+   let best=Infinity,next=c,n=0
+   for(let j=0;j<cnt.length;j++)if(cnt[j]>=5&&j!==c){
+    n++;let d=dist(pal[j],[data[4*i],data[4*i+1],data[4*i+2]])
+    if(d<best){best=d;next=j}
+   }
+   if(n>=2)tmp[i]=next
+  }
+  z=tmp
+ }
+ function clean(){
+ let seen=new Uint8Array(N),q=new Int32Array(N)
+ for(let i=0;i<N;i++)if(!seen[i]&&z[i]>=0){
+  let l=1,votes=new Int32Array(pal.length);q[0]=i;seen[i]=1
+  for(let k=0;k<l;k++){
+   let a=q[k]
+   for(let b of [a-w,a+w,a%w?a-1:-1,a%w<w-1?a+1:-1]){
+    if(z[b]===z[i]){if(!seen[b]){q[l++]=b;seen[b]=1}}
+    else if(z[b]>=0)votes[z[b]]++
+   }
+  }
+  if(l<dust&&Math.max(...votes)>0){let c=votes.indexOf(Math.max(...votes));for(let k=0;k<l;k++)z[q[k]]=c}
+ }
+ }
+ clean()
+ if(dust>=4){
+  for(let pass=0;pass<(dust<16?1:2);pass++){
+   let tmp=z.slice(),cnt=new Uint8Array(pal.length)
+   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+    let i=y*w+x,c=z[i];if(c<0||c===z[i-1]&&c===z[i+1]&&c===z[i-w]&&c===z[i+w])continue
+    cnt.fill(0)
+    for(let j=i-w;j<=i+w;j+=w)for(let k=j-1;k<=j+1;k++)if(z[k]>=0)cnt[z[k]]++
+    let m=Math.max(...cnt)
+    if(cnt[c]<=3&&m>=4&&!divider(i,c))tmp[i]=cnt.indexOf(m)
+   }
+   z=tmp
+  }
+ }
+ clean()
+ // Optional repetition matching. Restrict it to isolated, same-colour
+ // components on a common baseline. No other ink may touch the edit box.
+ let repeated=0
+ if(opts.repeat&&geometry&&!gradient&&!transparent){
+  let q=new Int32Array(N),seen=new Uint8Array(N),exemplars=[]
+  for(let i=0;i<N;i++)if(!seen[i]&&z[i]>0){
+   let l=1,c=z[i],left=w,right=0,top=h,bottom=0
+   q[0]=i;seen[i]=1
+   for(let j=0;j<l;j++){
+    let a=q[j],x=a%w,y=Math.floor(a/w)
+    left=Math.min(x,left);right=Math.max(x,right);top=Math.min(y,top);bottom=Math.max(bottom,y)
+    for(let b of [a-w,a+w,x?a-1:-1,x<w-1?a+1:-1])if(!seen[b]&&z[b]===c){seen[b]=1;q[l++]=b}
+   }
+   let W=right-left+1,H=bottom-top+1
+   if(l<160||W<12||H<18||W>H*3||left<3||top<3||bottom>=h-3||right>=w-5||W*H>l*6)continue
+   let ok=true,total=0
+   for(let y=-2;y<=H+1&&ok;y++)for(let x=-2;x<=W+4;x++){
+    let v=z[(top+y)*w+left+x]
+    if(v!==0&&(v!==c||x<0||y<0||x>=W||y>=H)){ok=false;break}
+    if(v===c)total++
+   }
+   if(!ok||total!==l)continue
+   let match=false
+   for(let a of exemplars){
+    if(c!==a.c||top!==a.top||a.H!==H||Math.abs(W-a.W)>Math.min(3,W*.035)||Math.abs(l-a.l)>.045*l)continue
+    let edits=0
+    for(let y=0;y<H&&edits<=l*.05;y++)for(let x=0;x<Math.max(W,a.W);x++)if(z[(top+y)*w+left+x]!==z[(top+y)*w+a.left+x])edits++
+    if(edits>.05*l)continue
+    for(let y=0;y<H;y++){
+     let row=(top+y)*w;z.copyWithin(row+left,row+a.left,row+a.left+Math.max(W,a.W))
+     seen.fill(1,row+left,row+left+Math.max(W,a.W))
+    }
+    repeated++;match=true;break
+   }
+   if(!match&&exemplars.length<500)exemplars.push({c,left,top,W,H,l})
+  }
+ }
+ // Test connected, slowly changing colour fields before building the common graph.
+ // Rejected regions keep their original palette labels.
+ let ramps=new Map()
+ if(gradient&&N>=256){
+  let seen=new Uint8Array(N),q=new Int32Array(N),owner=new Int16Array(N);owner.fill(-1)
+  const delta=(a,b)=>Math.max(Math.abs(data[a*4]-data[b*4]),Math.abs(data[a*4+1]-data[b*4+1]),Math.abs(data[a*4+2]-data[b*4+2]))
+  for(let i=0;i<N;i++){
+   if(z[i]<0){seen[i]=1;continue}
+   let x=i%w
+   if((x>0&&delta(i,i-1)>9)||(x<w-1&&delta(i,i+1)>9)||(i>=w&&delta(i,i-w)>9)||(i<N-w&&delta(i,i+w)>9))seen[i]=1
+  }
+  for(let i=0;i<N&&ramps.size<32;i++)if(!seen[i]&&z[i]>=0){
+   let L=1;q[0]=i;seen[i]=1
+   for(let j=0;j<L;j++){
+    let a=q[j]
+    for(let b of [a-w,a+w,a%w?a-1:-1,a%w<w-1?a+1:-1]){
+     if(!seen[b]&&z[b]>=0&&delta(a,b)<6){
+      q[L++]=b;seen[b]=1
+     }
+    }
+   }
+   if(L<Math.max(850,dust*20))continue
+   let pts=[],loX=w,loY=h,hiX=0,hiY=0,step=Math.max(1,Math.floor(L/1500)),cnt0=0
+   for(let k=0;k<L;k++){
+    let u=q[k],x=u%w,y=Math.floor(u/w)
+    if(z[u]===0)cnt0++
+    loX=Math.min(loX,x);hiX=Math.max(hiX,x);loY=Math.min(loY,y);hiY=Math.max(hiY,y)
+    if(k%step===0)pts.push([x+.5,y+.5,data[u*4],data[u*4+1],data[u*4+2]])
+   }
+   if(!paper&&cnt0>L*.6)continue
+   let W=hiX-loX+1,H=hiY-loY+1,D=Math.max(W,H)
+   if(Math.min(W,H)<12||L<.12*W*H)continue
+   let n=pts.length,mean=[0,0,0,0,0],variance=mean.slice()
+   for(let p of pts)for(let k=0;k<5;k++)mean[k]+=p[k]/n
+   for(let p of pts)for(let k=0;k<5;k++)variance[k]+=(p[k]-mean[k])**2/n
+   let signal=variance[2]+variance[3]+variance[4]
+   if(signal<64)continue
+   let ch=2+variance.slice(2).indexOf(Math.max(...variance.slice(2)))
+   let xy=0,xz=0,yz=0
+   for(let p of pts){
+    let x=p[0]-mean[0],y=p[1]-mean[1],v=p[ch]-mean[ch]
+    xy+=x*y/n;xz+=x*v/n;yz+=y*v/n
+   }
+   let gx=variance[1]*xz-xy*yz,gy=variance[0]*yz-xy*xz,mag=Math.hypot(gx,gy)||1
+   gx/=mag;gy/=mag
+   let best=null,T=new Float64Array(n)
+   function trial(rad,x,y){
+    let sum=0,sq=0,r=0,g=0,b=0,lo=Infinity,hi=-Infinity
+    for(let k=0;k<n;k++){
+     let p=pts[k],t=rad?Math.sqrt((p[0]-x)**2+(p[1]-y)**2):x*p[0]+y*p[1]
+     T[k]=t;sum+=t;sq+=t*t;lo=Math.min(lo,t);hi=Math.max(hi,t)
+     r+=(p[2]-mean[2])*t;g+=(p[3]-mean[3])*t;b+=(p[4]-mean[4])*t
+    }
+    let den=sq-sum*sum/n
+    if(den<1)return
+    let err=Math.max(0,signal-(r*r+g*g+b*b)/den/n)
+    if(best&&best.err<=err)return
+    let slope=[r/den,g/den,b/den]
+    let color=t=>slope.map((s,k)=>Math.min(255,Math.max(0,Math.round(mean[k+2]+s*(t-sum/n)))))
+    best={rad,x,y,lo,hi,mx:mean[0],my:mean[1],err,c0:color(rad?0:lo),c1:color(hi)}
+   }
+   trial(false,gx,gy)
+   if(!best||best.err>signal*.025){
+    let cx=loX+W/2,cy=loY+H/2
+    for(let level=0;level<7;level++){
+     let step=D/(4*2**level)
+     for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)trial(true,cx+i*step,cy+j*step)
+     if(!best?.rad)break
+     cx=best.x;cy=best.y
+    }
+   }
+   if(!best||best.err>Math.min(110,signal*.085)||dist(best.c0,best.c1)<21**2)continue
+   let id=pal.length
+   pal.push(mean.slice(2).map(Math.round));ramps.set(id,best)
+   for(let k=0;k<L;k++)owner[q[k]]=id
+  }
+  // Absorb compression flecks enclosed in a recovered ramp, never cross transparency.
+  if(ramps.size){
+   for(let pass=0;pass<4;pass++){
+    let next=owner.slice()
+    for(let i=w+1;i<N-w-1;i++)if(z[i]>=0&&owner[i]<0&&i%w&&i%w!==w-1){
+     let a=owner[i-w],b=owner[i-1]
+     for(let j of [i-1,i+1,i-w,i+w]){
+      if(owner[j]>=0&&delta(i,j)<19){next[i]=owner[j];break}
+     }
+     if(a>=0&&owner[i+w]===a&&delta(i,i-w)<25)next[i]=a
+     else if(b>=0&&owner[i+1]===b&&delta(i,i-1)<25)next[i]=b
+    }
+    owner=next
+   }
+   for(let i=0;i<N;i++)if(owner[i]>=0)z[i]=owner[i]
+   clean()
+  }
+ }
+ let adj=new Map(),add=(a,b,c,d)=>{if(adj.size>550000)throw Error("Слишком много деталей. Увеличь отсев мелочи.");if(!adj.has(a))adj.set(a,[]);adj.get(a).push({a,b,c,d})}
+ function edge(a,b,c,d){if(c===d)return;add(a,b,c,d);add(b,a,d,c)}
+ for(let y=0;y<=h;y++)for(let x=0;x<=w;x++){
+  let a=y*S+x,i=y*w+x
+  if(x<w)edge(a,a+1,y<h?z[i]:-1,y?z[i-w]:-1)
+  if(y<h)edge(a,a+S,x?z[i-1]:-1,x<w?z[i]:-1)
+ }
+ if(adj.size>550000)throw Error('Слишком много деталей. Увеличь отсев мелочи или уменьши размер.')
+ const pt=i=>[i%S,Math.floor(i/S)],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1],len=a=>Math.hypot(...a),unit=a=>a.map(x=>x/(len(a)||1)),move=(a,b,k)=>a.map((v,i)=>v+b[i]*k),mix=(a,b,k)=>move(a,sub(b,a),k)
+ let ovals=0,lines=0,curves=0
+ // Refit groups of adjacent segments before emitting the two sides of a seam.
+ function fit(raw,loop){
+  let n=raw.length-1,A=raw[0],B=raw[n]
+  if(n<4)return raw.slice(1).map((b,i)=>[raw[i],b])
+  let lo=[Infinity,Infinity],hi=[-Infinity,-Infinity],area=0
+  raw.forEach(([x,y],i)=>{lo=[Math.min(lo[0],x),Math.min(lo[1],y)];hi=[Math.max(hi[0],x),Math.max(hi[1],y)];if(i)area+=x*(y-raw[i-1][1])})
+  let [rx,ry]=sub(hi,lo).map(x=>x/2),[cx,cy]=mix(lo,hi,.5)
+  if(loop&&rx*ry&&4*rx*ry-Math.abs(area)<=Math.min(3,rx*ry*.04)){
+   let p=[lo,[hi[0],lo[1]],hi,[lo[0],hi[1]],lo];if(area<0)p.reverse();return p.slice(1).map((x,i)=>[p[i],x])
+  }
+  if(loop&&Math.min(rx,ry)>4&&raw.every(([x,y])=>Math.abs(Math.hypot((x-cx)/rx,(y-cy)/ry)-1)*Math.max(rx,ry)<Math.min(1.85,tol+.65))){
+   ovals++;if(Math.abs(rx-ry)<=1)rx=ry=(rx+ry)/2
+   let r=[[rx,0],[0,ry],[-rx,0],[0,-ry],[rx,0],[0,ry]].map(a=>move([cx,cy],a,1))
+   let seg=r.slice(0,4).map((a,i)=>[a,move(a,sub(r[i+1],[cx,cy]),.55228475),move(r[i+1],sub(r[i],[cx,cy]),.55228475),r[i+1]])
+   return area>0?seg:seg.reverse().map(s=>s.reverse())
+  }
+  let P=raw.map((a,i)=>{if(!loop&&(!i||i===n))return a
+   let get=j=>raw[loop?(j+n)%n:Math.max(0,Math.min(n,j))]
+   return mix(a,mix(get(i-1),get(i+1),.5),.5)
+  })
+  if(loop){let k=0,m=-1;P.pop();P.forEach((a,i)=>{let d=dist(a,[cx,cy]);if(d>m){m=d;k=i}});P=P.slice(k).concat(P.slice(0,k+1));raw=raw.slice(k,n).concat(raw.slice(0,k+1))}
+  let ids=[0],out=[]
+  function divide(i,j){
+   let a=P[i],v=sub(P[j],a),s=dot(v,v)||1,m=Math.max(.75,tol*.86)**2,k
+   for(let t=i+1;t<j;t++){let d=dist(P[t],move(a,v,Math.max(0,Math.min(1,dot(sub(P[t],a),v)/s))));if(d>m){k=t;m=d}}
+   if(k){divide(i,k);divide(k,j)}else ids.push(j)
+  }
+  divide(0,n)
+  let corners=[0],sharp=new Set()
+  for(let u=0;u<ids.length-1;u++){
+   let i=ids[u];if(!i&&!loop)continue
+   let a=P[ids[u?u-1:ids.length-2]],b=P[ids[u+1]],v=sub(P[i],a),r=sub(b,P[i])
+   if(dot(unit(v),unit(r))<.76){
+    sharp.add(i);if(i)corners.push(i)
+    for(let j=0;j<2;j++)if(Math.abs(v[j])<.6&&Math.abs(r[1-j])<.6){P[i][j]=Math.round(P[i][j]);P[i][1-j]=Math.round(P[i][1-j])}
+   }
+  }
+  corners.push(n)
+  let axial=new Map()
+  if(geometry&&n>=36){
+   let extra=new Set(corners),weights=[new Map(),new Map()]
+   for(let j=1;j<n;j++)for(let k=0;k<2;k++){
+    if(Math.abs(P[j][k]-Math.round(P[j][k]))>.01)continue
+    let v=P[j][k],b=weights[k].get(v)||[];b.push(j);weights[k].set(v,b)
+   }
+   for(let k=0;k<2;k++)for(let [v,indices] of weights[k]){
+    if(indices.length<13)continue
+    let l=0
+    for(let r=1;r<=indices.length;r++){
+     if(r<indices.length&&indices[r]-indices[r-1]<=5)continue
+     let i=indices[l],j=indices[r-1];l=r
+     if(j-i<28||Math.abs(P[j][1-k]-P[i][1-k])<.87*(j-i))continue
+     for(let [u,sign] of [[i,-1],[j,1]]){
+      if(corners.some(c=>Math.abs(c-u)<6))continue
+      if(!corners.some(c=>Math.abs(c-(u===i?j:i))<7)&&j-i<54)continue;let far=u+sign*12
+      if(far<=0||far>=n||Math.abs(P[far][k]-v)>5)continue
+      let pos=u
+      while(pos+sign>0&&pos+sign<n&&Math.abs(P[pos+sign][k]-v)<.55)pos+=sign
+      if(![...extra].some(c=>Math.abs(c-pos)<5)){
+       extra.add(pos);P[pos][k]=v;let t=[0,0];t[1-k]=Math.sign(P[j][1-k]-P[i][1-k]);axial.set(pos,t)
+      }
+     }
+    }
+   }
+   corners=[...extra].sort((a,b)=>a-b)
+  }
+  function tangent(i,sign){
+   if(axial.has(i))return axial.get(i).map(x=>sign*x)
+   let k=Math.min(optimize?10:6,Math.floor(n/4)),get=j=>P[loop?(j+n)%n:Math.max(0,Math.min(n,j))]
+   if(sharp.has(i%n)||(!loop&&(i===0||i===n)))return unit(sub(get(i+k*sign),P[i]))
+   return unit(sub(get(i+k*sign),get(i-k*sign)))
+  }
+  function bez(i,j,U,V,depth=0){
+   let a=P[i],b=P[j],v=sub(b,a),L=len(v),s=L*L||1,m=0
+   for(let k=i+1;k<j;k++)m=Math.max(m,dist(P[k],move(a,v,Math.min(1,Math.max(0,dot(sub(P[k],a),v)/s)))))
+   if(j-i<3||m<=Math.min(1.28,tol*.79)**2||depth>28){out.push(Object.assign([a,b],{lo:i,hi:j}));return}
+   let T=[0],sum=0
+   for(let k=i+1;k<=j;k++)T.push(sum+=len(sub(P[k],P[k-1])))
+   T=T.map(x=>x/(sum||1))
+   let split,err
+   for(let it=0;it<(optimize?9:4);it++){
+    let aa=0,ab=0,bb=0,ax=0,bx=0
+    for(let k=1;k<j-i;k++){
+     let t=T[k],u=1-t,f=3*u*u*t,g=3*u*t*t,r=sub(P[i+k],mix(a,b,g+t**3))
+     aa+=f*f;ab+=f*g*dot(U,V);bb+=g*g;ax+=f*dot(U,r);bx+=g*dot(V,r)
+    }
+    let det=aa*bb-ab*ab,h1=(ax*bb-bx*ab)/det,h2=(bx*aa-ax*ab)/det
+    if(!(h1>0&&h2>0&&Math.max(h1,h2)<sum*.85))h1=h2=L/3
+    let c=move(a,U,h1),d=move(b,V,h2);err=-1
+    for(let k=1;k<j-i;k++){
+     let t=T[k],x=mix(mix(a,c,t),mix(c,d,t),t),y=mix(mix(c,d,t),mix(d,b,t),t),r=sub(P[i+k],mix(x,y,t)),e=dot(r,r),g=sub(y,x)
+     if(e>err){err=e;split=i+k}
+     T[k]=Math.max(T[k-1],Math.min(T[k+1],t+dot(r,g)/(3*dot(g,g)||1)))
+    }
+    if(err<=tol*tol&&L>1){out.push(Object.assign([a,c,d,b],{lo:i,hi:j}));return}
+   }
+   if(split-i<2||j-split<2)split=(i+j)>>1
+   bez(i,split,U,tangent(split,-1),depth+1);bez(split,j,tangent(split,1),V,depth+1)
+  }
+  for(let k=1;k<corners.length;k++){let i=corners[k-1],j=corners[k];bez(i,j,tangent(i,1),tangent(j,-1))}
+  if(optimize)out=compact(out,raw,loop,tol,sharp)
+  // Look for long horizontal/vertical edge runs on the original pixel lattice.
+  // Corners are intersections of supports; never move graph junctions.
+  if(geometry&&n>26){
+   let axes=[],start=0
+   for(let i=1;i<=n;i++){
+    let axis=raw[i][0]===raw[i-1][0]?0:1
+    if(i>1&&raw[i-1][axis]!==raw[i-2][axis])start=i-1
+    if(i-start>=10&&(i===n||raw[i+1][axis]!==raw[i][axis])){
+     let a=raw[start],b=raw[i]
+     axes.push({k:axis,v:a[axis],lo:Math.min(a[1-axis],b[1-axis]),hi:Math.max(a[1-axis],b[1-axis])})
+    }
+   }
+   function support(a,b){
+    let v=sub(b,a),k=Math.abs(v[0])<Math.abs(v[1])?0:1,L=Math.abs(v[1-k])
+    if(L<12||Math.abs(v[k])>Math.min(3,L*.095))return
+    let u=Math.min(a[1-k],b[1-k]),vals=new Map()
+    for(let t of axes)if(t.k===k&&Math.abs(t.v-a[k])<=2.5&&Math.abs(t.v-b[k])<=2.5){
+     let overlap=Math.max(0,Math.min(u+L,t.hi)-Math.max(u,t.lo))
+     vals.set(t.v,(vals.get(t.v)||0)+overlap)
+    }
+    let r=[...vals].sort((a,b)=>b[1]-a[1])[0]
+    if(r&&r[1]>=.46*L)return {k,v:r[0]}
+   }
+   let spans=out.map(c=>support(c[0],c.at(-1)))
+   for(let i=0;i<out.length;i++)if(spans[i]){
+    let t=spans[i],c=out[i],a=c[0],b=c.at(-1)
+    if(!loop&&((i===0&&a[t.k]!==t.v)||(i===out.length-1&&b[t.k]!==t.v))) {if(c.length===4&&c.every(p=>Math.abs(p[t.k]-t.v)<1.65))out[i]=[a,b];continue}
+    if(c.length===4&&c.some(p=>Math.abs(p[t.k]-t.v)>2.5))continue
+    a[t.k]=b[t.k]=t.v;out[i]=[a,b]
+   }
+   for(let i=1;i<out.length-1;i++){
+    let c=out[i],left=spans[i-1],right=spans[i+1]
+    if(!left||!right||left.k===right.k||out[i-1].length!==2||out[i+1].length!==2||len(sub(c.at(-1),c[0]))>3.6)continue
+    let p=c[0].slice();p[left.k]=left.v;p[right.k]=right.v
+    if(len(sub(p,c[0]))<=2.6&&len(sub(p,c.at(-1)))<=2.6){
+     out[i-1][1]=out[i+1][0]=p;out[i]=[p,p]
+    }
+   }
+  }
+  return out.filter(s=>dist(s[0],s.at(-1))>0)
+ }
+ let links=new Map(),chains=[],xy=p=>p.map(x=>+x.toFixed(3)).join(' ')
+ function put(a,b,c,cs,start,end){
+  if(c<0||c===0&&(!paper||(!transparent&&!knockout)))return
+  let e={a,b,c,cs,start,end},key=a*64+c
+  if(!links.has(key))links.set(key,[])
+  links.get(key).push(e);chains.push(e)
+ }
+ let used=new Set(),pending=[],fixes=new Map()
+ for(let pass of [false,true])for(let [a,es] of adj){
+  if((es.length===2)!==pass)continue
+  for(let e of es){
+   if(used.has(a*N*4+e.b))continue
+   let raw=[pt(a)],t=e
+   while(true){
+    used.add(t.a*N*4+t.b);used.add(t.b*N*4+t.a);raw.push(pt(t.b))
+    let ns=adj.get(t.b)
+    if(t.b===a||ns.length!==2)break
+    t=ns.find(r=>r.b!==t.a)
+   }
+   let b=t.b,cs=fit(raw,pass&&a===b),start=sub(raw[1],raw[0]),end=sub(raw.at(-1),raw.at(-2))
+   if(!cs.length)cs=raw.slice(1).map((p,i)=>[raw[i],p])
+
+   if(geometry&&!(pass&&a===b)){
+    function vote(key,c,reverse){
+     let p=c[reverse?c.length-1:0],q=c[reverse?0:c.length-1],k=Math.abs(p[0]-q[0])<Math.abs(p[1]-q[1])?0:1
+     let L=Math.abs(p[1-k]-q[1-k])
+     if(L<29||c.some(t=>Math.abs(t[k]-p[k])>2.1))return
+     let hist=new Map()
+     for(let t of raw)if(Math.abs(t[k]-p[k])<=1&&t[1-k]>Math.min(p[1-k],q[1-k])+2&&t[1-k]<Math.max(p[1-k],q[1-k])-2)hist.set(t[k],1+(hist.get(t[k])||0))
+     let [v,count]=[...hist].sort((a,b)=>b[1]-a[1])[0]||[]
+     if(!count||count<.62*L||p[k]===0||p[k]===(k?h:w))return
+     let rec=fixes.get(key)||[null,null]
+     if(!rec[k]||count>rec[k].count)rec[k]={v,count}
+     fixes.set(key,rec)
+     if(c.length===2&&Math.abs(q[k]-v)<=1.25&&cs.length>1)q[k]=v
+    }
+    vote(a,cs[0],false);vote(b,cs.at(-1),true)
+   }
+   pending.push({a,b,c:e.c,d:e.d,cs,start,end})
+  }
+ }
+ function apply(key,p){
+  let rec=fixes.get(key)
+  if(rec)for(let i=0;i<2;i++)if(rec[i])p[i]=rec[i].v
+ }
+ for(let {a,b,cs} of pending){
+  if(a!==b&&len(sub(pt(a),pt(b)))<=4){fixes.delete(a);fixes.delete(b)}
+ }
+ for(let {a,b,c,d,cs,start,end} of pending){
+  apply(a,cs[0][0]);apply(b,cs.at(-1).at(-1))
+  put(a,b,c,cs,start,end);put(b,a,d,cs.slice().reverse().map(c=>c.slice().reverse()),end.map(x=>-x),start.map(x=>-x))
+ }
+ let layers=pal.map(()=>[]),objects=0
+ for(let e of chains)if(!e.done){
+  let cs=[],t=e
+  while(true){
+   t.done=true;for(let c of t.cs)cs.push(c)
+   if(t.b===e.a)break
+   let [x,y]=t.end,angle=({start:[u,v]})=>Math.atan2(x*v-y*u,x*u+y*v)
+   t=links.get(t.b*64+e.c).filter(r=>!r.done).sort((a,b)=>angle(b)-angle(a))[0]
+   if(!t)throw Error('Разрыв границы')
+  }
+  emit(cs,e.c)
+ }
+ // A contour may return to an interior graph junction (a diagonal touch).
+ // Cut it into simple rings there without perturbing either colour.
+ function emit(list,ink){
+  let map=new Map(),stack=[]
+  for(let c of list){
+   let key=xy(c[0])
+   if(map.has(key)){
+    let closed=stack.splice(map.get(key))
+    for(let s of closed)map.delete(xy(s[0]))
+    emitSimple(closed,ink)
+   }
+   map.set(key,stack.length);stack.push(c)
+  }
+  if(stack.length)emitSimple(stack,ink)
+ }
+ function emitSimple(cs,ink){
+  let points=[],d='M'+xy(cs[0][0])
+  for(let c of cs){
+   points.push(c[0])
+   if(c.length===4){curves++;for(let k=1;k<10;k++){let t=k/10,u=1-t;points.push([0,1].map(i=>c[0][i]*u**3+3*c[1][i]*u*u*t+3*c[2][i]*u*t*t+c[3][i]*t**3))}}
+   else lines++
+   d+=(c.length===2?'L':'C')+c.slice(1).map(xy).join(' ')
+  }
+  let area=0,prev=points.at(-1)
+  for(let p of points){area+=prev[0]*p[1]-prev[1]*p[0];prev=p}
+  if(points.length<3||Math.abs(area)<1e-7)return
+  layers[ink].push({points,area,d:d+'Z'})
+ }
+ const hex=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')
+ let svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'mm" height="'+(width*h/w).toFixed(5)+'mm" viewBox="0 0 '+w+' '+h+'">\n'
+ if(ramps.size){
+  svg+='<defs>'
+  for(let [id,{rad,x,y,lo,hi,mx,my,c0,c1}] of ramps){
+   let tag=rad?'radialGradient':'linearGradient',f=v=>+v.toFixed(4)
+   let cp=mx*x+my*y
+   let coords=rad?'cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(hi)+'"':'x1="'+f(mx+(lo-cp)*x)+'" y1="'+f(my+(lo-cp)*y)+'" x2="'+f(mx+(hi-cp)*x)+'" y2="'+f(my+(hi-cp)*y)+'"'
+   svg+='<'+tag+' id="paint'+id+'" gradientUnits="userSpaceOnUse" '+coords+'><stop offset="0" stop-color="'+hex(c0)+'"/><stop offset="1" stop-color="'+hex(c1)+'"/></'+tag+'>'
+  }
+  svg+='</defs>\n'
+ }
+ if(!knockout&&paper&&!transparent){svg+='<g id="background"><rect width="'+w+'" height="'+h+'" fill="'+hex(pal[0])+'"/></g>\n';objects++}
+ for(let [i,rings] of layers.entries()){
+  if(!rings.length)continue
+  let solids=rings.filter(r=>r.area>0).sort((a,b)=>a.area-b.area)
+  for(let hole of rings.filter(r=>r.area<=0)){
+   let owner=solids.find(s=>{
+    if(s.area<Math.abs(hole.area)-.01)return false
+    for(let step=0;step<Math.min(hole.points.length,7);step++){
+    let idx=Math.floor(step*hole.points.length/7)
+    let [x,y]=mix(hole.points[idx],hole.points[(idx+1)%hole.points.length],.5)
+    let inside=false,[a,b]=s.points.at(-1)
+    for(let [u,v] of s.points){if((b>y)!=(v>y)&&x<a+(y-b)*(u-a)/(v-b))inside=!inside;a=u;b=v}
+    if(inside)return true
+    }
+    return false
+   })
+   if(owner)owner.d+=hole.d
+   else if(hole.area<-.5)throw Error('Не удалось вложить отверстие')
+  }
+  let color=ramps.has(i)?"url(#paint"+i+")":hex(pal[i]);svg+='<g id="ink_'+i+'">\n'
+  for(let r of solids){
+   objects++;svg+='<path fill="'+color+'" fill-rule="evenodd"'+(trap&&i<pal.length-1?' stroke="'+color+'" stroke-width="'+(2*trap*w/width).toFixed(4)+'" stroke-linejoin="round"':'')+' d="'+r.d+'"/>\n'
+  }
+  svg+='</g>\n'
+ }
+ return finish({svg:svg+'</svg>',pal,ovals,z,gradients:ramps.size,repeated})
+}
+const $=id=>document.getElementById(id),canvas=$('bitmap'),ctx=canvas.getContext('2d',{willReadFrequently:true}),stage=$('stage'),plane=$('plane')
+let x=0,y=0,s=1,w=0,h=0,fileName,worker,svg='',original='',result,serial=0
+const presets=[[6,1.3,24],[8,1.8,64],[2,1.15,12],[8,1.2,12],[2,.55,10]]
+function stripes(){return $('preset').selectedIndex===4}
+function syncOptions(){
+ $('fine').hidden=!stripes()
+ $('tol').max=stripes()?'.65':'4'
+ if(stripes()){$('knockout').checked=false;$('trap').value='0';$('optimize').checked=true}
+ for(let id of ['k','geometry','optimize','gradient','knockout','trap'])$(id).disabled=stripes()
+ if(stripes()){$('repeat').disabled=true;return}
+ $('repeat').disabled=!$('geometry').checked||$('gradient').checked
+ $('knockout').disabled=!$('paper').checked
+ if($('knockout').checked&&$('paper').checked)$('trap').value='0'
+ $('trap').disabled=$('knockout').checked&&$('paper').checked
+}
+function stop(){if(worker){worker.onmessage=null;worker.onerror=null;worker.terminate()}worker=null;$('run').disabled=!w;$('run').textContent='Векторизовать'}
+function changed(){
+ if(!svg){reset();return}
+ stop();syncOptions();$('save').disabled=true;$('run').classList.add('dirty')
+ $('msg').textContent='Параметры изменены. Нажми «Векторизовать» для пересчёта.'
+}
+function reset(){$('run').classList.remove('dirty');stop();syncOptions();$('save').disabled=true;$('colors').replaceChildren();$('stats').textContent='';svg='';canvas.style.clipPath='none';$('preview').replaceChildren();if(w)$('msg').textContent=stripes()?'Чёрные полосы на белом. Допуск 0,35–0,65 пикс.':'Запусти векторизацию.'}
+// Sample complete scanlines, avoiding aliasing of tightly spaced stripes.
+function stripedRaster(d,w,h){
+ if(Math.min(w,h)<48)return false
+ let total=0,color=0,dark=0,light=0
+ function axis(span,across,dx,dy){
+  let count=Math.min(72,across),hits=0
+  for(let j=0;j<count;j++){
+   let base=Math.floor((j+.5)*across/count)*dy,last=0,prev=0,edges=0,run=0,good=0,near=0
+   for(let x=0;x<span;x++){
+    let i=(base+x*dx)*4,r=d[i],g=d[i+1],b=d[i+2],alpha=d[i+3]/255
+    let y=255+((r+2*g+b)/4-255)*alpha
+    total++
+    if((Math.max(r,g,b)-Math.min(r,g,b))*alpha>18)color++
+    if(y<85)dark++
+    if(y>180)light++
+    let sign=y<94?-1:y>162?1:0
+    if(!sign||sign===last)continue
+    if(last){
+     let gap=x-prev
+     if(gap>=2&&gap<=span/10){
+      good++
+      if(run&&Math.min(run,gap)*3>=Math.max(run,gap))near++
+      run=gap
+     }else run=0
+     edges++
+    }
+    last=sign;prev=x
+   }
+   if(edges>=14&&good>=edges*.76&&near>=good*.54)hits++
+  }
+  return hits/count
+ }
+ let ax=axis(w,h,1,w),ay=axis(h,w,w,1)
+ return color<total*.003&&Math.min(dark,light)>total*.16&&Math.max(ax,ay)>=.52
+}
+
+function applyPreset(){$('geometry').checked=$('preset').selectedIndex===0;$('gradient').checked=$('preset').selectedIndex===3;['k','tol','dust'].forEach((id,i)=>$(id).value=presets[$('preset').selectedIndex][i]);changed()}
+function detectMode(){
+ if(!w||!$('auto').checked)return
+ const found=stripedRaster(ctx.getImageData(0,0,w,h).data,w,h)
+ const idx=found?4:0
+ if($('preset').selectedIndex!==idx){
+  $('preset').selectedIndex=idx
+  applyPreset()
+ }
+ $('modehint').textContent=found?'Авто · найдены частые чёрно-белые полосы.':'Авто · режим «Знак» по умолчанию.'
+}
+$('auto').onchange=()=>{
+ if($('auto').checked)detectMode()
+ else $('modehint').textContent='Режим закреплён до включения автоматики.'
+}
+$('preset').onchange=()=>{
+ $('auto').checked=false
+ $('modehint').textContent='Ручной выбор · сохранится для следующего файла.'
+ applyPreset()
+}
+for(let id of ['win','shading','bridges','level','local','k','tol','dust','width','trap','paper','geometry','repeat','optimize','gradient','knockout'])$(id).oninput=changed
+function transform(){plane.style.transform='translate('+x+'px,'+y+'px) scale('+s+')';$('scale').textContent=Math.round(s*100)+'%'}
+function fit(){if(!w)return;s=Math.min(stage.clientWidth/w,stage.clientHeight/h)*.94;x=(stage.clientWidth-w*s)/2;y=(stage.clientHeight-h*s)/2;transform()}
+function zoom(k,a=stage.clientWidth/2,b=stage.clientHeight/2){if(!w)return;k=Math.max(.01,Math.min(48,s*k))/s;x=a-(a-x)*k;y=b-(b-y)*k;s*=k;transform()}
+$('actual').onclick=()=>zoom(1/s);$('fit').onclick=fit;$('plus').onclick=()=>zoom(1.5);$('minus').onclick=()=>zoom(1/1.5)
+stage.onwheel=e=>{e.preventDefault();let r=stage.getBoundingClientRect();zoom(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)}
+stage.onpointerdown=e=>stage.setPointerCapture(e.pointerId)
+stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId)){x+=e.movementX;y+=e.movementY;transform()}}
+async function openFile(f){
+ if(!f)return
+ let n=++serial;reset();$('run').disabled=true;$('msg').textContent='Читаю изображение…'
+ try{
+ let im=await createImageBitmap(f);if(n!==serial)return
+ let k=Math.min(1,Math.sqrt(6000000/(im.width*im.height)),5000/Math.max(im.width,im.height))
+ w=canvas.width=Math.max(1,Math.round(im.width*k));h=canvas.height=Math.max(1,Math.round(im.height*k))
+ $('win').value=2*Math.max(7,Math.min(36,Math.round(Math.min(w,h)*.016)))+1;ctx.drawImage(im,0,0,w,h);im.close();plane.style.width=w+'px';plane.style.height=h+'px'
+ fileName=f.name.replace(/\.[^.]+$/,'');$('name').textContent=f.name+' · '+w+' × '+h+(k<1?' · уменьшено для обработки':'')
+ $('empty').hidden=true;fit();reset();detectMode()
+ }catch(e){$('run').disabled=!w;$('msg').textContent='Не удалось прочитать файл. '+e.message}
+}
+$('file').onchange=e=>{openFile(e.target.files[0]);e.target.value=''}
+window.ondragover=e=>e.preventDefault();window.ondrop=e=>{e.preventDefault();openFile(e.dataTransfer.files[0])}
+window.onpaste=e=>openFile(e.clipboardData.files[0])
+function compare(){
+ let p=+$('split').value
+ $('preview').style.clipPath='inset(0 0 0 '+(100-p)+'%)'
+ canvas.style.clipPath=svg?'inset(0 '+p+'% 0 0)':'none'
+}
+$('split').oninput=compare
+function draw(){
+ let end=original.indexOf('<g id="shading">')
+ if(end<0)end=original.length
+ svg=original.slice(0,end).replace(/#[a-f0-9]{6}/gi,c=>result.colors[c]||c)+original.slice(end)
+ $('preview').innerHTML=svg;let el=$('preview').firstChild;el.setAttribute('width',w);el.setAttribute('height',h)
+ if($('wire').checked){
+  el.style.background='#f7f7fb'
+  for(let path of el.querySelectorAll('rect,path')){
+   path.setAttribute('fill','none');path.setAttribute('stroke','#132950')
+   path.setAttribute('vector-effect','non-scaling-stroke');path.setAttribute('stroke-width','.85')
+  }
+ }
+ if($('nodes').checked){
+ let dots=''
+ for(let path of el.querySelectorAll('path'))for(let m of path.getAttribute('d').matchAll(/[MLC]([^MLCZ]+)/g)){
+ let [a,b]=m[1].trim().split(' ').slice(-2);dots+='<circle cx="'+a+'" cy="'+b+'" r="2.4" fill="#fc3963" stroke="white" stroke-width=".65"/>'
+ }
+ el.insertAdjacentHTML('beforeend',dots)
+ }
+ compare()
+}
+$('nodes').onchange=$('wire').onchange=()=>{if(svg)draw()}
+$('run').onclick=()=>{
+ if(worker){stop();$('msg').textContent='Расчёт остановлен.';return}
+ for(let id of (stripes()?['win','level','local','tol','dust','width']:['k','tol','dust','width','trap']))if(!$(id).value||!$(id).reportValidity())return
+ stop();$('run').classList.remove('dirty');$('save').disabled=true;$('colors').replaceChildren();let startAt=performance.now();$('msg').textContent='Строю контуры…';$('run').textContent='Остановить'
+ let url=URL.createObjectURL(new Blob(["const vector="+vector.toString(),";",'\nonmessage=e=>{try{let {z,...r}=vector(...e.data);postMessage(r)}catch(e){postMessage({error:e.message})}}'],{type:'text/javascript'}))
+ try{worker=new Worker(url)}catch(e){stop();$('msg').textContent='Браузер не разрешил запуск. '+e.message;return}finally{URL.revokeObjectURL(url)}
+ worker.onerror=e=>{stop();$('msg').textContent=e.message||'Ошибка обработки'}
+ worker.onmessage=({data:r})=>{
+ stop();if(r.error){$('msg').textContent=r.error;return}
+ result=r;original=r.svg;r.colors={}
+ for(let [i,v] of [...new Set(original.split('<g id="shading">')[0].match(/#[a-f0-9]{6}/gi)||[])].entries()){
+ let input=document.createElement('input')
+ input.type='color';input.value=v;input.title=v;input.onchange=()=>{r.colors[v]=input.value;draw()};$('colors').append(input)
+ }
+ $('stats').textContent=r.objects+' объектов · '+r.subpaths+' подконтуров · '+(r.lines+r.curves)+' сегм. · макс. в кривой '+r.maxSub+(r.ovals?' · овалов '+r.ovals:'')+(r.gradients?' · градиентов '+r.gradients:'')
+ let notes=[((performance.now()-startAt)/1000).toFixed(1)+' с · базовых цветов '+(r.pal.length-r.gradients)]
+ if(r.maxSub>25)notes.push('Крупная кривая ('+r.maxSub+' подконтуров). Проверь склейки перед CorelDRAW.')
+ if(r.orphans)notes.push('Без владельца осталось отверстий: '+r.orphans+'. Проверь просветы.')
+ if(stripes()&&$('shading').checked)notes.push(r.shades?'Светотень · кривых '+r.shades:'Выраженной светотени не найдено.')
+ if($('gradient').checked&&!r.gradients)notes.push('Подходящих переходов нет.')
+ if(r.repeated)notes.push('Уравнено повторов: '+r.repeated+'. Сверь с растром.')
+ if(!stripes()&&Math.min(w,h)<400&&+$('dust').value>3)notes.push('Мелкий растр. Проверь буквы и просветы. Попробуй отсев 0–3 и допуск 0,35.')
+ if(r.objects>150)notes.push('Много объектов. Проверь мелкие детали.')
+ $('msg').textContent=notes.join('\n')
+ $('split').value=100;draw();$('save').disabled=false
+ }
+ let d=ctx.getImageData(0,0,w,h).data
+ worker.postMessage([d,w,h,+$('k').value,+$('tol').value,+$('dust').value,+$('width').value,$('paper').checked,+$('trap').value,null,{stripes:stripes(),shading:$('shading').checked,bridges:$('bridges').checked,win:+$('win').value,level:+$('level').value,local:+$('local').value,geometry:$('geometry').checked,repeat:$('repeat').checked&&!$('repeat').disabled,optimize:$('optimize').checked,gradient:$('gradient').checked,knockout:$('knockout').checked}],[d.buffer])
+}
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));a.download=fileName+'_NVT061.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)}
+$('vba').onclick=()=>{
+ let a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob(["Attribute VB_Name = \"NikaVectorCheck06\"\r\nOption Explicit\r\n\r\nPrivate maxParts As Long, rectN As Long, bitmapN As Long, uniformN As Long\r\nPrivate transN As Long, fountainN As Long, extraTypes As Object\r\n\r\nPublic Sub CheckNikaSVG06()\r\n    Dim previous As Document, tmp As Document, svgFilter As ImportFilter\r\n    Dim item As Variant, best As Shape, pt As Node\r\n    Dim nc As Long, nn As Long, ns As Long, closedN As Long, other As Long\r\n    Dim x As Double, y As Double, dx As Double, dy As Double, errBack As Double\r\n    Dim report As String, phase As String, failure As String\r\n    Dim fs As Object, logFile As Object, logPath As String\r\n    Dim root As String, source As String, files As Collection, file As Object, key As Variant\r\n    Dim folder As Object, typeText As String\r\n    On Error GoTo Failed\r\n    phase = \"Start\"\r\n    If Application.Documents.Count > 0 Then Set previous = Application.ActiveDocument\r\n    phase = \"Select SVG or folder\"\r\n    source = Trim$(Replace$(InputBox(\"Paste the full path to a test SVG or a folder of test SVG files.\", \"Nika Vector 0.6\"), Chr$(34), \"\"))\r\n    If Len(source) = 0 Then Exit Sub\r\n    Set fs = CreateObject(\"Scripting.FileSystemObject\")\r\n    Set files = New Collection\r\n    If fs.FolderExists(source) Then\r\n        Set folder = fs.GetFolder(source)\r\n        root = folder.Path\r\n        For Each file In folder.Files\r\n            If LCase$(fs.GetExtensionName(file.Name)) = \"svg\" Then files.Add file.Name\r\n        Next file\r\n    ElseIf fs.FileExists(source) And LCase$(fs.GetExtensionName(source)) = \"svg\" Then\r\n        root = fs.GetParentFolderName(source)\r\n        files.Add fs.GetFileName(source)\r\n    End If\r\n    If files.Count = 0 Then Err.Raise vbObjectError + 300, , \"No SVG found\"\r\n    If Right$(root, 1) <> \"\\\" Then root = root & \"\\\"\r\n    For Each item In files\r\n        maxParts = 0: rectN = 0: bitmapN = 0: uniformN = 0: transN = 0: fountainN = 0\r\n        typeText = \"\"\r\n        Set extraTypes = CreateObject(\"Scripting.Dictionary\")\r\n        phase = \"Create temporary document\"\r\n        Set tmp = Application.CreateDocument\r\n        tmp.Unit = cdrMillimeter\r\n        phase = \"ImportEx\"\r\n        Set svgFilter = tmp.ActiveLayer.ImportEx(root & CStr(item), cdrAutoSense)\r\n        phase = \"Finish\"\r\n        svgFilter.Finish\r\n        Set svgFilter = Nothing\r\n        phase = \"Count curves\"\r\n        nc = 0: nn = 0: ns = 0: closedN = 0: other = 0\r\n        Set best = Nothing\r\n        ScanShapes06 tmp.ActivePage.Shapes, nc, nn, ns, closedN, other, best\r\n        report = report & CStr(item) & \"  curves=\" & nc & \"  nodes=\" & nn & _\r\n            \"  closed=\" & closedN & \"/\" & ns & \"  other=\" & other & vbCrLf\r\n        For Each key In extraTypes.Keys\r\n            typeText = typeText & \" type_\" & key & \"=\" & extraTypes(key)\r\n        Next key\r\n        report = report & \"  OpenSubPaths=\" & (ns - closedN) & \" MaxSubPathsInOneShape=\" & maxParts & vbCrLf & _\r\n            \"  Rectangle=\" & rectN & \" Bitmap=\" & bitmapN & typeText & vbCrLf & _\r\n            \"  Transparency=\" & transN & \" UniformTransparency=\" & uniformN & \" FountainFill=\" & fountainN & vbCrLf\r\n        If best Is Nothing Then Err.Raise vbObjectError + 301, , \"No editable nodes\"\r\n        phase = \"Move node\"\r\n        Set pt = best.Curve.Nodes(1)\r\n        x = pt.PositionX: y = pt.PositionY\r\n        pt.Move 1#, 0#\r\n        Set pt = best.Curve.Nodes(1)\r\n        dx = pt.PositionX - x: dy = pt.PositionY - y\r\n        phase = \"Restore node\"\r\n        pt.Move -1#, 0#\r\n        Set pt = best.Curve.Nodes(1)\r\n        errBack = Sqr((pt.PositionX - x) ^ 2 + (pt.PositionY - y) ^ 2)\r\n        report = report & \"  dX=\" & Format$(dx, \"0.0000\") & \"  dY=\" & Format$(dy, \"0.0000\") & _\r\n            \"  return error=\" & Format$(errBack, \"0.000000\") & \" mm\" & vbCrLf\r\n        If Abs(dx - 1#) >= 0.001 Or Abs(dy) >= 0.001 Or errBack >= 0.001 Then Err.Raise vbObjectError + 302, , \"Node move check failed\"\r\n        If closedN <> ns Then Err.Raise vbObjectError + 303, , \"Open subpaths\"\r\n        If bitmapN > 0 Or other > rectN Or rectN > 1 Then report = report & \"  WARNING: unexpected non-curve objects\" & vbCrLf\r\n        Set pt = Nothing: Set best = Nothing\r\n        phase = \"Close temporary document\"\r\n        tmp.Dirty = False\r\n        tmp.Close\r\n        Set tmp = Nothing\r\n    Next item\r\n    GoTo Done\r\nFailed:\r\n    failure = \"STOP \" & CStr(item) & \" / \" & phase & \" / \" & Err.Number & \" \" & Err.Description\r\n    Resume Done\r\nDone:\r\n    On Error Resume Next\r\n    If Not tmp Is Nothing Then\r\n        tmp.Dirty = False\r\n        tmp.Close\r\n    End If\r\n    If Not previous Is Nothing Then previous.Activate\r\n    report = report & failure\r\n    Debug.Print report\r\n    Err.Clear\r\n    If Len(root) = 0 Then root = fs.GetSpecialFolder(2).Path & \"\\\"\r\n    logPath = root & \"NVT_check_\" & Format$(Now, \"yyyymmdd_hhnnss\") & \".txt\"\r\n    Set fs = CreateObject(\"Scripting.FileSystemObject\")\r\n    Set logFile = fs.CreateTextFile(logPath, False, True)\r\n    If Err.Number = 0 Then\r\n        logFile.WriteLine report\r\n        logFile.Close\r\n    End If\r\n    If Err.Number <> 0 Then logPath = \"Log not saved. See Ctrl+G.\"\r\n    MsgBox Left$(report, 640) & vbCrLf & failure & vbCrLf & logPath, vbInformation, \"Nika Vector 0.6\"\r\nEnd Sub\r\n\r\nPrivate Sub ScanShapes06(ByVal items As Shapes, ByRef nc As Long, ByRef nn As Long, _\r\n    ByRef ns As Long, ByRef closedN As Long, ByRef other As Long, ByRef best As Shape)\r\n    Dim s As Shape, part As SubPath, n As Long\r\n    For Each s In items\r\n        If s.Type <> cdrGroupShape Then\r\n            If s.Transparency.Type <> cdrNoTransparency Then transN = transN + 1\r\n            If s.Transparency.Type = cdrUniformTransparency Then uniformN = uniformN + 1\r\n            If s.Fill.Type = cdrFountainFill Then fountainN = fountainN + 1\r\n        End If\r\n        Select Case s.Type\r\n        Case cdrGroupShape\r\n            ScanShapes06 s.Shapes, nc, nn, ns, closedN, other, best\r\n        Case cdrCurveShape\r\n            If s.Curve.SubPaths.Count > maxParts Then maxParts = s.Curve.SubPaths.Count\r\n            nc = nc + 1\r\n            n = s.Curve.Nodes.Count\r\n            nn = nn + n\r\n            If n > 0 Then\r\n                If best Is Nothing Then\r\n                    Set best = s\r\n                ElseIf n > best.Curve.Nodes.Count Then\r\n                    Set best = s\r\n                End If\r\n            End If\r\n            For Each part In s.Curve.SubPaths\r\n                ns = ns + 1\r\n                If part.Closed Then closedN = closedN + 1\r\n            Next part\r\n        Case Else\r\n            other = other + 1\r\n            If s.Type = cdrRectangleShape Then\r\n                rectN = rectN + 1\r\n            ElseIf s.Type = cdrBitmapShape Then\r\n                bitmapN = bitmapN + 1\r\n            Else\r\n                extraTypes(CStr(s.Type)) = extraTypes(CStr(s.Type)) + 1\r\n            End If\r\n        End Select\r\n    Next s\r\nEnd Sub\r\n"],{type:'application/octet-stream'}))
+ a.download='NikaVectorCheck06.bas';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)
+}
+</script></html>
