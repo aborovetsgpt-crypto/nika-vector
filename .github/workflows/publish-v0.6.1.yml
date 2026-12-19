@@ -1,0 +1,49 @@
+name: Publish Nika Vector 0.6.1
+on:
+  push:
+    branches: ['release/publish-v0.6.1']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'aborovetsgpt-crypto/nika-vector'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a2d2ac94f3ead0316313a2885f2a4fd7dbcc0495
+          persist-credentials: false
+      - name: Verify and publish the tested standalone HTML
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: aborovetsgpt-crypto/nika-vector
+        run: |
+          set -euo pipefail
+          head -n 1 SHA256SUMS > Nika_Vector.html.sha256
+          sha256sum -c Nika_Vector.html.sha256
+          node examples/check.cjs
+          cat > "$RUNNER_TEMP/notes.md" <<'END_NOTES'
+          **[Download Nika_Vector.html · Скачать · 下载](https://github.com/aborovetsgpt-crypto/nika-vector/releases/download/v0.6.1/Nika_Vector.html)** · 64 KiB
+          
+          [Русский](https://github.com/aborovetsgpt-crypto/nika-vector/blob/v0.6.1/README.md) · [English](https://github.com/aborovetsgpt-crypto/nika-vector/blob/v0.6.1/docs/English.md) · [简体中文](https://github.com/aborovetsgpt-crypto/nika-vector/blob/v0.6.1/docs/Chinese.md)
+          
+          ### Ника-Вектор 0.6.1
+          Скачай **Nika_Vector.html** и открой в браузере. Перетащи PNG, JPEG или WebP, задай ширину в миллиметрах и нажми **Векторизовать**, затем **Скачать SVG**. Программа работает офлайн. Изображения остаются на компьютере.
+          
+          В версии 0.6.1 программа распознаёт плотную чёрно-белую штриховку и выбирает режим «Полосы и штрихи». Если сменить режим вручную, программа сохранит выбор до повторного включения автоматики. Интерфейс русский. Встроенная справка доступна на русском, английском и китайском.
+          
+          ### English
+          Open **Nika_Vector.html** in a browser to trace PNG, JPEG and WebP images into editable SVG paths offline. No installation or image uploads. Version 0.6.1 detects dense black-and-white stripes automatically. Manual mode selection takes priority until you turn automatic detection back on. Russian interface with built-in help in Russian, English and Simplified Chinese.
+          
+          ### 简体中文
+          下载 **Nika_Vector.html**，用浏览器打开即可离线将 PNG、JPEG 和 WebP 位图转换为可编辑的 SVG 路径。无需安装，图片保留在本机。0.6.1 版可自动识别密集的黑白条纹。手动选择模式后，只有重新启用自动识别才会切换模式。界面为俄语，内置俄语、英语和简体中文帮助。
+          
+          ![SVG · 22 closed paths · 618 segments](https://raw.githubusercontent.com/aborovetsgpt-crypto/nika-vector/v0.6.1/examples/waves.svg)
+          
+          **SHA-256** · `Nika_Vector.html`
+          ```
+          15c178b69aebc9de39f0b6d3c55051c55ef44f17aed39b488791f991a2f9f246
+          ```
+          END_NOTES
+          gh release create v0.6.1 Nika_Vector.html Nika_Vector.html.sha256 --target a2d2ac94f3ead0316313a2885f2a4fd7dbcc0495 --title 'Nika Vector 0.6.1 — Offline raster to SVG · Ника-Вектор' --notes-file "$RUNNER_TEMP/notes.md" --latest
