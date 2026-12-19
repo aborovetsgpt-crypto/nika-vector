@@ -2,7 +2,7 @@
 
 [Русский](../README.md) · **English** · [简体中文](Chinese.md) · [Support the project](../SUPPORT.md)
 
-**[Download 0.6.1](../Nika_Vector.html)** · [Original builds](../versions/) · [SHA-256](../SHA256SUMS)
+**[Download 0.6.1](https://github.com/aborovetsgpt-crypto/nika-vector/releases/download/v0.6.1/Nika_Vector.html) · [Release notes](https://github.com/aborovetsgpt-crypto/nika-vector/releases/tag/v0.6.1)** · [Original builds](../versions/) · [SHA-256](../SHA256SUMS)
 
 **Nika Vector** traces PNG, JPEG and WebP images into editable SVG paths. Refine logos, ornaments and line art in Adobe Illustrator, CorelDRAW, Inkscape, Affinity Designer, Figma or other editors that import SVG. A single HTML file runs offline in your browser. Your images stay on your computer. The interface is in Russian, with built-in help in three languages.
 
@@ -10,7 +10,7 @@
 
 ## First SVG
 
-1. Open the download link, choose **Download raw file** on GitHub and open the saved HTML file in a modern browser.
+1. Download **Nika_Vector.html** using the link above and open the file in a modern browser.
 2. Drop an image into the window. Set **Ширина** (width in mm). Height follows the original proportions. Click **Векторизовать** (Trace).
 3. Use the comparison slider to inspect counters and shared edges. **Контуры** shows outlines and **Узлы** shows nodes. Click a swatch to recolour a fill.
 4. Run Trace again after changing settings. Click **Скачать SVG** (Download SVG) and edit the curves in your vector editor.

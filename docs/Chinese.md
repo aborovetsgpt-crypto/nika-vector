@@ -2,7 +2,7 @@
 
 [Русский](../README.md) · [English](English.md) · **简体中文** · [支持项目](../SUPPORT.md)
 
-**[下载 0.6.1](../Nika_Vector.html)** · [历史版本](../versions/) · [SHA-256 校验值](../SHA256SUMS)
+**[下载 0.6.1](https://github.com/aborovetsgpt-crypto/nika-vector/releases/download/v0.6.1/Nika_Vector.html) · [发布说明](https://github.com/aborovetsgpt-crypto/nika-vector/releases/tag/v0.6.1)** · [历史版本](../versions/) · [SHA-256 校验值](../SHA256SUMS)
 
 **Nika Vector** 可将 PNG、JPEG 和 WebP 位图转换为可编辑的 SVG 路径。你可以在 Adobe Illustrator、CorelDRAW、Inkscape、Affinity Designer、Figma 或其他支持导入 SVG 的编辑器中继续调整标志、纹样和线稿。只需一个 HTML 文件，即可在浏览器中离线使用。图片在本机处理。界面为俄语，内置俄语、英语和简体中文帮助。
 
@@ -10,7 +10,7 @@
 
 ## 第一次导出 SVG
 
-1. 打开下载链接，在 GitHub 点击 **Download raw file**，用现代浏览器打开保存的 HTML 文件。
+1. 点击上方下载链接，将 **Nika_Vector.html** 保存到本机，用现代浏览器打开。
 2. 将图片拖入窗口。在 **Ширина** 中设置宽度（毫米），高度按原图比例计算。点击 **Векторизовать** 开始描摹。
 3. 拖动滑块对比原图与矢量图，检查字形内部的留白和相邻色块的边界。**Контуры** 显示轮廓，**Узлы** 显示节点。点击色块即可换色。
 4. 修改参数后请重新描摹，再点击 **Скачать SVG** 下载文件。在矢量编辑器中调整节点。
