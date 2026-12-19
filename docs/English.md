@@ -4,7 +4,7 @@
 
 **[Download 0.6.1](../Nika_Vector.html)** · [Original builds](../versions/) · [SHA-256](../SHA256SUMS)
 
-Trace PNG, JPEG and WebP files into editable SVG curves for CorelDRAW and other vector editors. One HTML file runs offline in your browser. Your images stay on your computer. The interface is in Russian, with built-in help in three languages.
+**Nika Vector** traces PNG, JPEG and WebP images into editable SVG paths. Refine logos, ornaments and line art in Adobe Illustrator, CorelDRAW, Inkscape, Affinity Designer, Figma or other editors that import SVG. A single HTML file runs offline in your browser. Your images stay on your computer. The interface is in Russian, with built-in help in three languages.
 
 ![Generated stripe test](../examples/waves.svg)
 
@@ -30,3 +30,16 @@ Fine lines may merge. Images are reduced to at most 6 megapixels and 5,000 pixel
 The BAS button downloads an optional VBA module. Review it before importing. Run **CheckNikaSVG06** on a test SVG or a folder of test files. It uses temporary documents and writes a report next to the inputs.
 
 The example above has 22 closed subpaths and 618 segments. Run `node examples/check.cjs` from the project root with Node.js 22+ to reproduce it. On one 578 × 960 stripe test, unshaded paths dropped from 2,892 segments in 0.5.1 to 2,276 in 0.6. Manual cleanup time is still unmeasured. No open-source licence has been selected for this snapshot.
+
+<details>
+<summary>GitHub topics</summary>
+
+**Tracing** · [vectorization](https://github.com/topics/vectorization) · [vectorizer](https://github.com/topics/vectorizer) · [raster-to-vector](https://github.com/topics/raster-to-vector) · [image-tracing](https://github.com/topics/image-tracing) · [png-to-svg](https://github.com/topics/png-to-svg) · [jpg-to-svg](https://github.com/topics/jpg-to-svg) · [webp-to-svg](https://github.com/topics/webp-to-svg)
+
+**Graphics** · [svg](https://github.com/topics/svg) · [vector-graphics](https://github.com/topics/vector-graphics) · [bezier-curves](https://github.com/topics/bezier-curves) · [logo-design](https://github.com/topics/logo-design) · [graphic-design](https://github.com/topics/graphic-design)
+
+**Editors** · [adobe-illustrator](https://github.com/topics/adobe-illustrator) · [coreldraw](https://github.com/topics/coreldraw) · [inkscape](https://github.com/topics/inkscape) · [affinity-designer](https://github.com/topics/affinity-designer) · [figma](https://github.com/topics/figma)
+
+**Technology** · [javascript](https://github.com/topics/javascript) · [html5](https://github.com/topics/html5) · [offline](https://github.com/topics/offline)
+
+</details>

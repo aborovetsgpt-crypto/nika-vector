@@ -4,7 +4,7 @@
 
 **[下载 0.6.1](../Nika_Vector.html)** · [历史版本](../versions/) · [SHA-256 校验值](../SHA256SUMS)
 
-将 PNG、JPEG 和 WebP 图片转换为可在 CorelDRAW 等软件中编辑的 SVG 曲线。只需一个 HTML 文件，下载后即可在浏览器中离线使用。图片在本机处理。界面为俄语，内置俄语、英语和简体中文帮助。
+**Nika Vector** 可将 PNG、JPEG 和 WebP 位图转换为可编辑的 SVG 路径。你可以在 Adobe Illustrator、CorelDRAW、Inkscape、Affinity Designer、Figma 或其他支持导入 SVG 的编辑器中继续调整标志、纹样和线稿。只需一个 HTML 文件，即可在浏览器中离线使用。图片在本机处理。界面为俄语，内置俄语、英语和简体中文帮助。
 
 ![用程序生成的条纹测试图](../examples/waves.svg)
 
@@ -30,3 +30,16 @@
 BAS 按钮可下载 VBA 检测模块。请先检查代码再导入，运行 **CheckNikaSVG06**，选择测试 SVG 文件或测试文件夹。宏会使用临时文档，并将报告保存在原文件旁边。
 
 上图包含 22 条闭合子路径、618 个线段和曲线段。开发者可在项目根目录使用 Node.js 22 或更高版本运行 `node examples/check.cjs` 进行复测。在一张 578 × 960 像素的条纹测试图中，关闭明暗层时，路径段数从 0.5.1 版的 2,892 降至 0.6 版的 2,276。尚未测量人工修改所需的时间。此版本尚未选定开源许可证。
+
+<details>
+<summary>GitHub 相关主题</summary>
+
+**位图描摹** · [vectorization](https://github.com/topics/vectorization) · [vectorizer](https://github.com/topics/vectorizer) · [raster-to-vector](https://github.com/topics/raster-to-vector) · [image-tracing](https://github.com/topics/image-tracing) · [png-to-svg](https://github.com/topics/png-to-svg) · [jpg-to-svg](https://github.com/topics/jpg-to-svg) · [webp-to-svg](https://github.com/topics/webp-to-svg)
+
+**图形设计** · [svg](https://github.com/topics/svg) · [vector-graphics](https://github.com/topics/vector-graphics) · [bezier-curves](https://github.com/topics/bezier-curves) · [logo-design](https://github.com/topics/logo-design) · [graphic-design](https://github.com/topics/graphic-design)
+
+**编辑器** · [adobe-illustrator](https://github.com/topics/adobe-illustrator) · [coreldraw](https://github.com/topics/coreldraw) · [inkscape](https://github.com/topics/inkscape) · [affinity-designer](https://github.com/topics/affinity-designer) · [figma](https://github.com/topics/figma)
+
+**技术** · [javascript](https://github.com/topics/javascript) · [html5](https://github.com/topics/html5) · [offline](https://github.com/topics/offline)
+
+</details>

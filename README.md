@@ -6,7 +6,7 @@
 
 **[Скачать Nika Vector 0.6.1](Nika_Vector.html)** · [История версий](#история-версий) · [Контрольные суммы](SHA256SUMS)
 
-Превращает PNG, JPEG и WebP в редактируемые кривые SVG. Подходит для подготовки логотипов, орнаментов и штриховых иллюстраций к ручной доводке в CorelDRAW. Обработка идёт в браузере на компьютере. Для запуска нужен один HTML-файл.
+**Nika Vector** превращает PNG, JPEG и WebP в редактируемые кривые SVG. Логотипы, орнаменты и штриховые иллюстрации можно доработать в Adobe Illustrator, CorelDRAW, Inkscape, Affinity Designer, Figma и других редакторах с импортом SVG. Программа работает офлайн в браузере. Достаточно одного HTML-файла.
 
 ![Волновой тест, результат работы режима полос](examples/waves.svg)
 
@@ -54,3 +54,16 @@
 - В CorelDRAW 2026 протестирован импорт четырёх SVG версии 0.4. Перенос прозрачности текущей версии требует проверки. Кнопка **Проверка Corel · BAS** скачивает необязательный модуль VBA. После просмотра кода его можно импортировать в редактор VBA и запустить `CheckNikaSVG06`. Укажи путь к тестовому SVG или папке тестов. Макрос работает во временном документе и записывает отчёт рядом с исходниками.
 
 [Как поддержать проект](SUPPORT.md) · Для этого снимка отдельная открытая лицензия пока не выбрана.
+
+<details>
+<summary>Темы на GitHub</summary>
+
+**Трассировка** · [vectorization](https://github.com/topics/vectorization) · [vectorizer](https://github.com/topics/vectorizer) · [raster-to-vector](https://github.com/topics/raster-to-vector) · [image-tracing](https://github.com/topics/image-tracing) · [png-to-svg](https://github.com/topics/png-to-svg) · [jpg-to-svg](https://github.com/topics/jpg-to-svg) · [webp-to-svg](https://github.com/topics/webp-to-svg)
+
+**Графика** · [svg](https://github.com/topics/svg) · [vector-graphics](https://github.com/topics/vector-graphics) · [bezier-curves](https://github.com/topics/bezier-curves) · [logo-design](https://github.com/topics/logo-design) · [graphic-design](https://github.com/topics/graphic-design)
+
+**Редакторы** · [adobe-illustrator](https://github.com/topics/adobe-illustrator) · [coreldraw](https://github.com/topics/coreldraw) · [inkscape](https://github.com/topics/inkscape) · [affinity-designer](https://github.com/topics/affinity-designer) · [figma](https://github.com/topics/figma)
+
+**Технологии** · [javascript](https://github.com/topics/javascript) · [html5](https://github.com/topics/html5) · [offline](https://github.com/topics/offline)
+
+</details>
